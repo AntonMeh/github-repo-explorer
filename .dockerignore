@@ -1,0 +1,12 @@
+**/bin
+**/obj
+**/TestResults
+/data
+.git
+.vs
+.idea
+.vscode
+.env
+*.db
+*.db-wal
+*.db-shm

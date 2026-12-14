@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      APP_URL: "http://+:8080/"
+      DB_PATH: "/app/data/app.db"
+      GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
+    volumes:
+      - sqlite_data:/app/data
+
+volumes:
+  sqlite_data:
