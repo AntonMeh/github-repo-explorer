@@ -6,6 +6,7 @@ namespace GitHubRepoExplorer.Config;
 /// </summary>
 public sealed class AppConfig
 {
+    public string DbPath { get; init; } = "./data/app.db";
     public string GitHubApiBaseUrl { get; init; } = "https://api.github.com";
     public string? GitHubToken { get; init; }
     public int HttpTimeoutSeconds { get; init; } = 15;
@@ -32,6 +33,7 @@ public sealed class AppConfig
                 : null;
         }
 
+        var rawDbPath = ReadSetting("DB_PATH") ?? "./data/app.db";
         var rawApiBase = (ReadSetting("GITHUB_API_BASE_URL") ?? "https://api.github.com").TrimEnd('/');
 
         var token = ReadSetting("GITHUB_TOKEN");
@@ -48,6 +50,7 @@ public sealed class AppConfig
 
         return new AppConfig
         {
+            DbPath = rawDbPath,
             GitHubApiBaseUrl = rawApiBase,
             GitHubToken = token,
             HttpTimeoutSeconds = timeout
