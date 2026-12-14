@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Repo Explorer — C# + REST + SQLite</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>GitHub Repo Explorer</h1>
+        <p class="subtitle">C# (.NET 10) · GitHub REST API · System.Text.Json · SQLite (2 таблиці + FK)</p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill">
+          <span class="stat-label">Сервер</span>
+          <span id="healthBadge" class="badge badge-ok">Перевірка...</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Користувачів у БД</span>
+          <strong id="totalUsersStat">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Репозиторіїв у БД</span>
+          <strong id="totalReposStat">0</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Section 1: External API Search -->
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Пошук через GitHub REST API та збереження в SQLite</h2>
+        <span class="hint">GET /users/{username} + /repos</span>
+      </div>
+
+      <form id="searchForm" class="search-form">
+        <div class="field field-grow">
+          <label for="usernameInput">GitHub username (параметр запиту)</label>
+          <input
+            id="usernameInput"
+            type="text"
+            placeholder="Наприклад: octocat, dotnet, torvalds"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="sortSelect">Сортування (`sort`)</label>
+          <select id="sortSelect">
+            <option value="updated">updated (за оновленням)</option>
+            <option value="created">created (за створенням)</option>
+            <option value="pushed">pushed (за комітом)</option>
+            <option value="full_name">full_name (за назвою)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="limitSelect">Ліміт (`per_page`)</label>
+          <select id="limitSelect">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+          </select>
+        </div>
+
+        <div class="field field-action">
+          <button id="searchBtn" type="submit" class="btn btn-primary">
+            Завантажити та зберегти
+          </button>
+        </div>
+      </form>
+
+      <div class="quick-picks">
+        <span>Швидкі приклади:</span>
+        <button type="button" class="chip" data-user="octocat">octocat</button>
+        <button type="button" class="chip" data-user="dotnet">dotnet</button>
+        <button type="button" class="chip" data-user="torvalds">torvalds</button>
+        <button type="button" class="chip" data-user="microsoft">microsoft</button>
+      </div>
+
+      <div id="loadingBanner" class="alert alert-info hidden">
+        Виконується HTTP-запит до GitHub API та збереження в SQLite...
+      </div>
+
+      <div id="errorBanner" class="alert alert-error hidden"></div>
+
+      <div id="saveBadge" class="alert alert-success hidden"></div>
+
+      <div id="apiResultContainer" class="api-result hidden">
+        <div id="userProfileCard" class="profile-card"></div>
+
+        <h3 class="subheading">Отримані репозиторії з API</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Назва</th>
+                <th>Мова</th>
+                <th>Зірки</th>
+                <th>Форки</th>
+                <th>Оновлено</th>
+              </tr>
+            </thead>
+            <tbody id="apiReposBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Saved SQLite Data -->
+    <section class="card">
+      <div class="card-header">
+        <h2>2. Збережені дані з SQLite (JOIN `github_users` ↔ `repositories`)</h2>
+        <button id="refreshDbBtn" type="button" class="btn btn-secondary btn-sm">Оновити з БД</button>
+      </div>
+
+      <h3 class="subheading">Користувачі (`github_users`, LEFT JOIN для підрахунку)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Логін</th>
+              <th>Ім'я</th>
+              <th>Локація</th>
+              <th>Підписники</th>
+              <th>Репозиторіїв у БД</th>
+              <th>Сума зірок</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody id="dbUsersBody"></tbody>
+        </table>
+      </div>
+
+      <div class="db-repos-header">
+        <h3 class="subheading">Репозиторії в БД (`repositories` INNER JOIN `github_users`)</h3>
+        <form id="dbFilterForm" class="filter-bar">
+          <input id="filterUserInput" type="text" placeholder="Фільтр: власник (login)" />
+          <input id="filterLanguageInput" type="text" placeholder="Фільтр: мова (C#, TypeScript...)" />
+          <input id="filterSearchInput" type="text" placeholder="Пошук за назвою/описом" />
+          <button type="submit" class="btn btn-secondary btn-sm">Фільтрувати</button>
+          <button id="resetFilterBtn" type="button" class="btn btn-ghost btn-sm">Скинути</button>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Власник (FK → login)</th>
+              <th>Репозиторій</th>
+              <th>Опис</th>
+              <th>Мова</th>
+              <th>Зірки</th>
+              <th>Форки</th>
+            </tr>
+          </thead>
+          <tbody id="dbReposBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
