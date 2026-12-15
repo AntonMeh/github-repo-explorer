@@ -168,7 +168,14 @@ public sealed class AppWebServer : IDisposable
         }
         finally
         {
-            context.Response.OutputStream.Close();
+            try
+            {
+                context.Response.OutputStream.Close();
+            }
+            catch
+            {
+                // Client disconnected before response stream closed.
+            }
         }
     }
 

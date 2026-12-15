@@ -1,24 +1,6 @@
 namespace GitHubRepoExplorer.Models;
 
 /// <summary>
-/// Represents a user row persisted in the github_users SQLite table.
-/// </summary>
-public sealed class SavedUserRecord
-{
-    public long Id { get; init; }
-    public long GitHubId { get; init; }
-    public string Login { get; init; } = string.Empty;
-    public string? Name { get; init; }
-    public string? Bio { get; init; }
-    public string? Location { get; init; }
-    public int Followers { get; init; }
-    public int PublicRepos { get; init; }
-    public string? AvatarUrl { get; init; }
-    public string? HtmlUrl { get; init; }
-    public string FetchedAt { get; init; } = string.Empty;
-}
-
-/// <summary>
 /// Summary row for a saved user joined with aggregated repository statistics.
 /// </summary>
 public sealed class UserSummaryRecord

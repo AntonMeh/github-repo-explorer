@@ -85,7 +85,7 @@ github-repo-explorer/
 
 ### Передумови
 - **.NET 10 SDK / Runtime** (`net10.0`)
-- NuGet-пакет: `Microsoft.Data.Sqlite` (`10.0.0`)
+- NuGet-пакет: `Microsoft.Data.Sqlite` (`10.0.16`)
 
 ### Налаштування змінних середовища (опціонально)
 Застосунок працює одразу без токена (публічний ліміт GitHub API — 60 запитів/год). Щоб отримати ліміт до 5000 запитів/год, створіть personal access token у налаштуваннях GitHub та передайте його через `.env` або змінну середовища:
@@ -120,12 +120,3 @@ docker compose up --build
 $env:GITHUB_TOKEN="your_token_here"
 docker compose up --build
 ```
-
----
-
-## Чек-лист перед здачею
-- [x] Переконатися, що `.env` і `*.db` відсутні в Git (`git status`).
-- [ ] Зробити 2–3 скриншоти:
-  1. Робота Web GUI після пошуку користувача та збереження в SQLite.
-  2. Секція перегляду збережених даних (`JOIN`) або повторний запит без дублікатів.
-  3. Перегляд таблиць `github_users` та `repositories` у DB Browser for SQLite / DBeaver (або проходження `dotnet test`).

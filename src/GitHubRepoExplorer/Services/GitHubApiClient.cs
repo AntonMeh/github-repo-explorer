@@ -164,6 +164,6 @@ public sealed partial class GitHubApiClient : IGitHubApiClient
         };
     }
 
-    [GeneratedRegex("^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$", RegexOptions.Compiled)]
+    [GeneratedRegex("^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$")]
     private static partial Regex GitHubUsernameRegex();
 }

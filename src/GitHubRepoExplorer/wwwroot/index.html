@@ -51,7 +51,7 @@
         </div>
 
         <div class="field">
-          <label for="sortSelect">Сортування (`sort`)</label>
+          <label for="sortSelect">Сортування (sort)</label>
           <select id="sortSelect">
             <option value="updated">updated (за оновленням)</option>
             <option value="created">created (за створенням)</option>
@@ -61,7 +61,7 @@
         </div>
 
         <div class="field">
-          <label for="limitSelect">Ліміт (`per_page`)</label>
+          <label for="limitSelect">Ліміт (per_page)</label>
           <select id="limitSelect">
             <option value="5">5</option>
             <option value="10" selected>10</option>
@@ -117,11 +117,11 @@
     <!-- Section 2: Saved SQLite Data -->
     <section class="card">
       <div class="card-header">
-        <h2>2. Збережені дані з SQLite (JOIN `github_users` ↔ `repositories`)</h2>
+        <h2>2. Збережені дані з SQLite (JOIN github_users ↔ repositories)</h2>
         <button id="refreshDbBtn" type="button" class="btn btn-secondary btn-sm">Оновити з БД</button>
       </div>
 
-      <h3 class="subheading">Користувачі (`github_users`, LEFT JOIN для підрахунку)</h3>
+      <h3 class="subheading">Користувачі (github_users, LEFT JOIN для підрахунку)</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -141,7 +141,7 @@
       </div>
 
       <div class="db-repos-header">
-        <h3 class="subheading">Репозиторії в БД (`repositories` INNER JOIN `github_users`)</h3>
+        <h3 class="subheading">Репозиторії в БД (repositories INNER JOIN github_users)</h3>
         <form id="dbFilterForm" class="filter-bar">
           <input id="filterUserInput" type="text" placeholder="Фільтр: власник (login)" />
           <input id="filterLanguageInput" type="text" placeholder="Фільтр: мова (C#, TypeScript...)" />
